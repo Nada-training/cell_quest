@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cell Quest: An English Biology Game</title>
+    
+    <style>
+        /* CSS for a vibrant and self-contained design */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif; /* Fun, child-friendly font */
+            background-color: #ffe6f2; /* Light pink/candy color */
+            color: #333;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        header h1 {
+            color: #ff4d94; /* Bright pink */
+            font-size: 2.8em;
+            border-bottom: 4px solid #ff4d94;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        #game-container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+            max-width: 700px;
+            margin: 30px auto;
+        }
+
+        #question-text {
+            font-size: 1.6em;
+            min-height: 70px;
+            color: #007bff; /* Blue for question clarity */
+        }
+
+        #image-placeholder {
+            width: 150px;
+            height: 150px;
+            margin: 20px auto;
+            background: #fff0f5; /* Very light pink background */
+            border-radius: 50%; /* Circle shape for fun */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px; /* Large emoji size */
+            border: 5px dashed #ff4d94;
+        }
+
+        #options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .option-btn {
+            padding: 15px 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            border: 3px solid #ff9933; /* Orange border */
+            background-color: #ffc266; /* Light orange background */
+            color: #333;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: #ff9933;
+            color: white;
+            transform: scale(1.02);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Feedback States */
+        .correct {
+            background-color: #79ff79 !important; /* Bright Green */
+            border-color: #33cc33 !important;
+            color: #004d00 !important;
+        }
+
+        .incorrect {
+            background-color: #ff9999 !important; /* Bright Red */
+            border-color: #cc0000 !important;
+            color: #4d0000 !important;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            min-height: 35px;
+        }
+
+        #next-btn, #restart-btn {
+            padding: 12px 25px;
+            font-size: 1.2em;
+            background-color: #4d0099; /* Deep Purple */
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🔬 The Cell Quest! 🧬</h1>
+        <p id="score">Score: 0</p>
+    </header>
+
+    <main id="game-container">
+        <div id="question-area">
+            <h2 id="question-text"></h2>
+            <div id="image-placeholder"></div>
+        </div>
+
+        <div id="options-container">
+            <button class="option-btn" data-index="0"></button>
+            <button class="option-btn" data-index="1"></button>
+            <button class="option-btn" data-index="2"></button>
+            <button class="option-btn" data-index="3"></button>
+        </div>
+        
+        <p id="feedback" class="hidden"></p>
+        <button id="next-btn" class="hidden">Next Question ➡️</button>
+    </main>
+
+    <audio id="correct-sound" src="correct.mp3"></audio>
+    <audio id="incorrect-sound" src="incorrect.mp3"></audio>
+
+    <script>
+        // JavaScript Logic
+        
+        const questions = [
+            {
+                question: "Which part separates the cell from its outside environment and controls what enters and exits?",
+                options: ["A. Cell Wall", "B. Mitochondria", "C. Cell Membrane", "D. Nucleus"],
+                answer: "C. Cell Membrane",
+                emoji: "🛡️" // Shield for protection/boundary
+            },
+            {
+                question: "The cell's 'control center' that holds the genetic information (DNA) and manages all functions is the:",
+                options: ["A. Cytoplasm", "B. Centrioles", "C. Nucleus", "D. Vacuole"],
+                answer: "C. Nucleus",
+                emoji: "👑" // Crown/King for control center
+            },
+            {
+                question: "This stiff outer layer protects the plant cell, gives it shape, and is made mostly of cellulose:",
+                options: ["A. Cell Membrane", "B. Cell Wall", "C. Cytoplasm", "D. Centrioles"],
+                answer: "B. Cell Wall",
+                emoji: "🧱" // Brick Wall for support
+            },
+            {
+                question: "Which organelle acts as the 'storage unit' for food, water, and waste materials inside the cell?",
+                options: ["A. Nucleus", "B. Chloroplasts", "C. Mitochondria", "D. Vacuole"],
+                answer: "D. Vacuole",
+                emoji: "💧" // Water drop for storage
+            },
+            {
+                question: "This star-shaped cell has long branches that help it quickly transmit electrical messages throughout the body:",
+                options: ["A. Muscle Cell", "B. Plant Cell", "C. Nerve Cell", "D. Red Blood Cell"],
+                answer: "C. Nerve Cell",
+                emoji: "⚡" // Lightning for fast messages
+            },
+            {
+                question: "These small structures play a crucial role by pulling chromosomes apart during cell division:",
+                options: ["A. Nucleus", "B. Cell Wall", "C. Centrioles", "D. Ribosomes"],
+                answer: "C. Centrioles",
+                emoji: "🧵" // Thread pulling/spindle fibers
+            },
+            {
+                question: "What is the main function of Red Blood Cells?",
+                options: ["A. Fighting germs", "B. Storing food", "C. Transporting Oxygen and CO2", "D. Making protein"],
+                answer: "C. Transporting Oxygen and CO2",
+                emoji: "💨" // Wind/breath for gas transport
+            },
+            {
+                question: "What is the green pigment inside Chloroplasts that captures sunlight?",
+                options: ["A. Hemoglobin", "B. Carotene", "C. Chlorophyll", "D. Melanin"],
+                answer: "C. Chlorophyll",
+                emoji: "💚" // Green for the pigment
+            },
+            {
+                question: "What is the process where plants use sunlight, water, and CO2 to create their own food?",
+                options: ["A. Cellular Respiration", "B. Reproduction", "C. Photosynthesis", "D. Active Transport"],
+                answer: "C. Photosynthesis",
+                emoji: "☀️🌱" // Sun and plant for the process
+            }
+        ];
+        
+        // Variables and DOM Elements
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const optionButtons = document.querySelectorAll('.option-btn');
+        const feedbackElement = document.getElementById('feedback');
+        const nextButton = document.getElementById('next-btn');
+        const scoreElement = document.getElementById('score');
+        const imagePlaceholder = document.getElementById('image-placeholder');
+        const correctSound = document.getElementById('correct-sound');
+        const incorrectSound = document.getElementById('incorrect-sound');
+
+        // Function to load the current question
+        function loadQuestion() {
+            // Reset question state
+            answered = false;
+            feedbackElement.classList.add('hidden');
+            nextButton.classList.add('hidden');
+            feedbackElement.textContent = ''; 
+
+            const currentQ = questions[currentQuestionIndex];
+            questionText.textContent = currentQ.question;
+            
+            // Update the visual cue (Emoji)
+            imagePlaceholder.textContent = currentQ.emoji;
+
+            // Update and enable buttons
+            currentQ.options.forEach((option, index) => {
+                optionButtons[index].textContent = option;
+                optionButtons[index].disabled = false;
+                optionButtons[index].classList.remove('correct', 'incorrect');
+                optionButtons[index].onclick = () => checkAnswer(option, optionButtons[index]);
+            });
+        }
+
+        // Function to check the answer
+        function checkAnswer(selectedOption, selectedButton) {
+            if (answered) return;
+            answered = true;
+            
+            const currentQ = questions[currentQuestionIndex];
+            
+            // Show next button and disable all options
+            nextButton.classList.remove('hidden');
+            optionButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedOption === currentQ.answer) {
+                // Correct Answer
+                score++;
+                scoreElement.textContent = `Score: ${score}`;
+                selectedButton.classList.add('correct');
+                feedbackElement.textContent = "🥳 Correct! You're a cell genius!";
+                correctSound.play().catch(() => {});
+            } else {
+                // Incorrect Answer
+                selectedButton.classList.add('incorrect');
+                feedbackElement.textContent = `❌ Wrong answer. The correct answer was: ${currentQ.answer}`;
+                incorrectSound.play().catch(() => {});
+                
+                // Highlight the correct answer
+                optionButtons.forEach(btn => {
+                    if (btn.textContent === currentQ.answer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+            feedbackElement.classList.remove('hidden');
+        }
+
+        // Event listener for the next button
+        nextButton.onclick = () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        };
+
+        // Function to end the game
+        function endGame() {
+            questionText.textContent = "🥳 Quiz Complete! Amazing Job!";
+            imagePlaceholder.textContent = '🏆';
+            optionsContainer.innerHTML = '';
+            feedbackElement.textContent = `Your final score is: ${score} out of ${questions.length}. Well done!`;
+            nextButton.classList.add('hidden');
+            
+            // Add restart button
+            const restartBtn = document.createElement('button');
+            restartBtn.textContent = 'Play Again? 🔄';
+            restartBtn.id = 'restart-btn';
+            restartBtn.onclick = () => {
+                window.location.reload(); 
+            };
+            document.getElementById('game-container').appendChild(restartBtn);
+        }
+
+        // Start the game when the page loads
+        window.onload = loadQuestion;
+        
+    </script>
+</body>
+</html>
